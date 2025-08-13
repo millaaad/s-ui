@@ -18,7 +18,7 @@ RUN apk update && apk add --no-cache \
     git \
     wget \
     unzip \
-    bash
+    bash 
 
 ENV CC=gcc
 
@@ -33,8 +33,9 @@ FROM --platform=$TARGETPLATFORM alpine
 LABEL org.opencontainers.image.authors="alireza7@gmail.com"
 ENV TZ=Asia/Tehran
 WORKDIR /app
-RUN apk add --no-cache --update ca-certificates tzdata
+RUN apk add --no-cache --update ca-certificates tzdata supervisor
 COPY --from=backend-builder /app/sui /app/
 COPY entrypoint.sh /app/
+COPY supervisord.conf /etc/supervisor/supervisord.conf
 VOLUME [ "s-ui" ]
-ENTRYPOINT [ "./entrypoint.sh" ]
+ENTRYPOINT ["supervisord", "--nodaemon", "--configuration", "/etc/supervisor/supervisord.conf"]
